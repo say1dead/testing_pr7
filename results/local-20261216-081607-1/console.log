@@ -1,0 +1,26 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0 -- H:\testing\pr7\testing_pr7\ui-tests\.venv\Scripts\python.exe
+metadata: {'Python': '3.14.5', 'Platform': 'Windows-11-10.0.26300-SP0', 'Packages': {'pytest': '9.2.0', 'pluggy': '1.7.0'}, 'Plugins': {'html': '4.2.0', 'metadata': '3.1.1', 'playwright': '0.10.0'}}
+rootdir: F:\testi\.pr7-work\report-session-20261216-081607\ui-tests
+configfile: pytest.ini
+plugins: html-4.2.0, metadata-3.1.1, playwright-0.10.0
+collecting ... collected 14 items
+
+test_account.py::TestAccount::test_reg_1[chromium] PASSED                [  7%]
+test_account.py::TestAccount::test_reg_2[chromium] PASSED                [ 14%]
+test_account.py::TestAccount::test_reg_3[chromium] PASSED                [ 21%]
+test_account.py::TestAccount::test_reg_4[chromium] PASSED                [ 28%]
+test_account.py::TestAccount::test_reg_5[chromium] PASSED                [ 35%]
+test_account.py::TestAccount::test_feedback_1[chromium] PASSED           [ 42%]
+test_account.py::TestAccount::test_feedback_2[chromium] PASSED           [ 50%]
+test_account.py::TestAccount::test_login_1[chromium] PASSED              [ 57%]
+test_account.py::TestAccount::test_login_2[chromium] PASSED              [ 64%]
+test_account.py::TestAccount::test_login_3[chromium] PASSED              [ 71%]
+test_account.py::TestAccount::test_change_1[chromium] PASSED             [ 78%]
+test_account.py::TestAccount::test_change_2[chromium] PASSED             [ 85%]
+test_account.py::TestAccount::test_change_3[chromium] PASSED             [ 92%]
+test_account.py::TestAccount::test_feedback_3[chromium] PASSED           [100%]
+
+- generated xml file: F:\testi\.pr7-work\report-session-20261216-081607\results\local-20261216-081607-1\junit.xml -
+- Generated html report: file:///F:/testi/.pr7-work/report-session-20261216-081607/results/local-20261216-081607-1/report.html -
+============================= 14 passed in 30.14s =============================

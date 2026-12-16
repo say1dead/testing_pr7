@@ -1,0 +1,33 @@
+{
+  "id": "local-20261216-081607-1",
+  "startedAt": "2026-12-16T05:16:09.476811+00:00",
+  "finishedAt": "2026-12-16T05:16:40.709424+00:00",
+  "exitCode": 0,
+  "command": "python test_account.py --run-name local-20261216-081607-1 --browser-channel msedge",
+  "cwd": "ui-tests",
+  "baseURL": "http://localhost:3000",
+  "juiceShop": "20.5.0",
+  "python": "3.14.5",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "playwright": "1.65.1",
+  "pytest": "9.2.0",
+  "browser": "chromium",
+  "browser_channel": "msedge",
+  "retries": 0,
+  "stats": {
+    "tests": 14,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 14,
+    "duration": 30.088
+  },
+  "environment": {
+    "python": "3.14.5",
+    "playwright": "1.65.1",
+    "pytest": "9.2.0",
+    "browser_version": "159.0.4402.55",
+    "browser_channel": "msedge",
+    "base_url": "http://localhost:3000"
+  }
+}
