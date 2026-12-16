@@ -1,0 +1,110 @@
+name: Playwright
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playwright-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Python Playwright — two full runs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+
+    defaults:
+      run:
+        working-directory: ui-tests
+        shell: bash
+
+    env:
+      BASE_URL: http://localhost:3000
+      PYTHONIOENCODING: utf-8
+      PYTHONUNBUFFERED: "1"
+
+    services:
+      juice-shop:
+        image: bkimminich/juice-shop@sha256:4ad6595d7d2163136f8e54aaf6a38dea37aa1d470f46cd4da1160e659f6ccccd
+        ports:
+          - 3000:3000
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: ui-tests/requirements.txt
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip check
+
+      - name: Install Chromium and system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libatomic1
+          python -m playwright install --with-deps chromium
+
+      - name: First full test run
+        id: first_run
+        run: python test_account.py --run-name "ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-1"
+
+      - name: Second full test run
+        if: ${{ !cancelled() && (steps.first_run.outcome == 'success' || steps.first_run.outcome == 'failure') }}
+        run: python test_account.py --run-name "ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-2"
+
+      - name: Collect Juice Shop logs
+        if: always()
+        working-directory: ${{ github.workspace }}
+        env:
+          JUICE_SHOP_ID: ${{ job.services.juice-shop.id }}
+        run: |
+          mkdir -p results/ci-logs
+          docker logs "$JUICE_SHOP_ID" > results/ci-logs/juice-shop.log 2>&1 || true
+
+      - name: Write test summary
+        if: always()
+        working-directory: ${{ github.workspace }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          prefix = f"ci-{os.environ['GITHUB_RUN_ID']}-{os.environ['GITHUB_RUN_ATTEMPT']}"
+          reports = sorted(Path("results").glob(f"{prefix}-*/summary.json"))
+          lines = ["## Playwright", "", "| Run | Passed | Failed | Errors | Skipped |", "|---|---:|---:|---:|---:|"]
+          for report in reports:
+              result = json.loads(report.read_text(encoding="utf-8"))
+              stats = result.get("stats", {})
+              lines.append(f"| {result['id']} | {stats.get('passed', 0)} | {stats.get('failures', 0)} | {stats.get('errors', 0)} | {stats.get('skipped', 0)} |")
+          if not reports:
+              lines.extend(["", "No test reports were created. Check the setup and container logs."])
+          lines.extend(["", "Download the playwright-reports artifact for HTML, JUnit XML, logs and failure artifacts."])
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write("\n".join(lines) + "\n")
+          PY
+
+      - name: Upload reports and failure artifacts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: playwright-reports-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            results/ci-${{ github.run_id }}-${{ github.run_attempt }}-*/
+            results/ci-logs/
+          if-no-files-found: warn
+          retention-days: 14
